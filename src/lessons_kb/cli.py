@@ -45,13 +45,24 @@ def emit(args, obj, text=None):
         print(text)
 
 
-def note_related(kb, lessons, exclude=()):
-    '''remind the writer of related active lessons (stderr, so stdout stays machine-readable)'''
+RELATED_HINT = {
+    'general': 'does the new lesson contradict, correct or repeat any of them? If so, record a conflict now: '
+               '`kbcli conflict add -f <draft> --contradicts <lid> --why "..."` (GUIDE §4 rule 5). Existing lessons '
+               'change only in reconciliation sessions (GUIDE §12). Next time, run `kbcli related -f draft.json` '
+               'before adding.',
+    'reconcile': 'does the new text contradict or make any of them stale? If so, resolve that in this '
+                 'reconciliation (supersede, replace or constrain; GUIDE §12).',
+}
+
+
+def note_related(kb, lessons, exclude=(), mode='general'):
+    '''remind the writer of related active lessons (stderr, so stdout stays machine-readable); the advice depends
+    on the mode: a normal session records a conflict, a reconciliation session resolves it'''
     for l in lessons:
         rel = kb.related_lessons(l, exclude=set(exclude) | {x['id'] for x in lessons if x.get('id')})
         if rel:
-            print(f"related active lessons for {l.get('id') or l['title'][:60]}: does the new text contradict or make "
-                  'any of them stale? If so, supersede them now (GUIDE §4 rule 5).', file=sys.stderr)
+            print(f"related active lessons for {l.get('id') or l['title'][:60]}: {RELATED_HINT[mode]}",
+                  file=sys.stderr)
             for sc, b in rel:
                 print(f"  {sc:.2f}  {b['id']}  {b['title'][:90]}", file=sys.stderr)
 
@@ -513,7 +524,7 @@ def main(argv=None, config_start=None):
                                 kb.place(i, args.into)
                         print('stored in: ' + ', '.join(f"{i} {kb.role_of('lessons', i)}" for i in ids), file=sys.stderr)
                     emit(args, ids, '\n'.join(ids))
-                    note_related(kb, [kb.lessons[i] for i in ids])
+                    note_related(kb, [kb.lessons[i] for i in ids], mode=mode)
                 elif c == 'update-lesson':
                     kb.update_lesson(args.id, read_json(args.json_file), replace=args.replace)
                     emit(args, {'updated': args.id}, f'updated {args.id}')
@@ -532,7 +543,7 @@ def main(argv=None, config_start=None):
                 elif c == 'supersede':
                     kb.supersede(args.old, args.by)
                     emit(args, {'superseded': args.old, 'by': args.by}, f"{args.old} -> {', '.join(args.by)}")
-                    note_related(kb, [kb.lessons[i] for i in args.by], exclude=[args.old])
+                    note_related(kb, [kb.lessons[i] for i in args.by], exclude=[args.old], mode=mode)
                 elif c == 'supplement':
                     size = args.max_size.strip()
                     mult = {'k': 1e3, 'K': 1e3, 'M': 1e6, 'G': 1e9}.get(size[-1:], 1)

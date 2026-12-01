@@ -1,6 +1,6 @@
 {
   "name": "kb",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "The lessons-kb framework for Claude Code: the lessons-kb skill (read and write a project's lessons-learned KB with kbcli) and the kb-reconciler agent for reconciliation sessions.",
   "author": {"name": "Joshua Zhou"},
   "license": "MIT",

@@ -251,6 +251,14 @@ class TestSupersede(unittest.TestCase):
                                    stderr=subprocess.PIPE, universal_newlines=True)
                 ids.append(r.stdout.strip())
             self.assertIn(ids[0], r.stderr)                                   # reminder names the related lesson
+            self.assertIn('conflict add', r.stderr)                           # a normal session records a conflict
+            self.assertNotIn('supersede', r.stderr)
+            with open(f, 'w') as fh:
+                json.dump({'title': 'cap rescaling: a fourth part', 'text': 'cap rescaling fourth', 'category':
+                           'environment', 'scope': 'general', 'evidence': EV, 'context': CTX}, fh)
+            r = subprocess.run(cli + ['--reconcile', 'add-lesson', '-f', f], check=True, stdout=subprocess.PIPE,
+                               stderr=subprocess.PIPE, universal_newlines=True)
+            self.assertIn('reconciliation', r.stderr); self.assertNotIn('conflict add', r.stderr)   # reconcile advice
             subprocess.run(cli + ['--reconcile', 'supersede', ids[0], '--by', ids[1], ids[2]], check=True,
                            stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             self.assertEqual(KB.load(db).lessons[ids[0]]['superseded_by'], ids[1:])
