@@ -764,8 +764,13 @@ class KB:
                     if r['id'] not in part.lessons and r['id'] in self.lessons:
                         E.append(f"shared lesson {lid} references {r['id']}, which is only in a project KB")
                 for e in l.get('evidence', []):
+                    # an entry with a supplement copy is readable through the copy; a missing, changed or stale
+                    # copy is reported by supplements.check, so only uncopied home paths are flagged here
+                    if e.get('supplement') and e.get('sha256'):
+                        continue
                     if any(str(e.get('path', '')).startswith(h) for h in homes):
-                        W.append(f"shared lesson {lid} cites {e['path']}, in a home directory that others cannot read")
+                        W.append(f"shared lesson {lid} cites {e['path']}, in a home directory that others cannot "
+                                 "read, with no supplement copy: run `kbcli supplement`")
             kept = {a.get('id') for c in part.conflicts.values()
                     for a in (c.get('resolution') or {}).get('archived', [])}
             for cid, c in part.conflicts.items():

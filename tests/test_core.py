@@ -301,6 +301,22 @@ class TestSources(unittest.TestCase):
             self.assertEqual(len(m.lessons), len(kb.lessons) + 3)
             KB.load(shared).check()                                           # the shared KB stands alone
 
+    def test_home_dir_warning_skips_copied_evidence(self):
+        # a shared lesson citing a file under $HOME warns only while that evidence has no supplement copy
+        doc = os.path.join(os.path.expanduser('~'), 'casebook', 'doc.md')
+        kb = KB()
+        copied = kb.add_lesson({'title': 'copied', 'text': 'c', 'category': 'method', 'scope': 'general',
+                                'evidence': [{'path': doc, 'note': 'has a copy'}]})
+        bare = kb.add_lesson({'title': 'bare', 'text': 'b', 'category': 'method', 'scope': 'general',
+                              'evidence': [{'path': doc, 'note': 'no copy'}]})
+        kb.lessons[copied]['evidence'][0].update(supplement='general/doc.md', sha256='0' * 64)  # as `supplement` writes
+        with tempfile.TemporaryDirectory() as d:
+            shared = os.path.join(d, 'db'); os.makedirs(shared); kb.save_shards(shared, backup=False)
+            W = KB.load_sources([('shared', shared)]).check_sources()[1]
+        home = [w for w in W if 'home directory' in w]
+        self.assertEqual(len(home), 1, W)
+        self.assertIn(bare, home[0]); self.assertNotIn(copied, home[0]); self.assertIn('kbcli supplement', home[0])
+
     def test_cli_sources(self):
         with tempfile.TemporaryDirectory() as d:
             shared, proj = os.path.join(d, 'db'), os.path.join(d, 'db_project')

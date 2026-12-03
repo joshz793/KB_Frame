@@ -74,7 +74,7 @@ Knowledge lives in two kinds of KB, read together:
   - to the shared KB: everything else.
 
   Override the routing with `add-lesson --into shared|project` or `add-system --into …`. `move ID --to shared|project` moves an existing record.
-- **The shared KB must stand alone.** A write is refused if a shared lesson would apply to a system, or be superseded by a lesson, that exists only in a project KB. `validate` warns when a shared lesson cites a file in a home directory.
+- **The shared KB must stand alone.** A write is refused if a shared lesson would apply to a system, or be superseded by a lesson, that exists only in a project KB. `validate` warns when a shared lesson cites a file in a home directory and that evidence has no supplement copy (run `kbcli supplement`); evidence with a copy is readable through it.
 - **Writing for the shared KB:** state the rule and the observation in chemistry terms ("in a capped cluster of host X, …", not the run's label). Leave out run labels, model ids, project script and directory names, environment variables and lesson ids. Cite the project files in `evidence`, which may point anywhere the group can read.
 - **A methodological user decision** that is good practice anywhere goes to the shared KB (`--into shared`), restated as practice. A decision for one situation goes only into the system's `user_decisions` (§4 rule 4).
 
